@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 330" fill="none">
+  <defs>
+    <g id="spokes">
+      <path d="M235 62 224 164 235 268 246 165Z"/>
+      <path d="M262 66 224 163 208 264 246 167Z"/>
+    </g>
+  </defs>
+
+  <g stroke="#35383B">
+    <circle cx="235" cy="165" r="140" stroke-opacity=".45" stroke-dasharray="2 6"/>
+    <circle cx="235" cy="165" r="124" stroke="#B31B1B" stroke-width="3"/>
+    <circle cx="235" cy="165" r="118" stroke-width="7" stroke-dasharray="2 4" stroke-opacity=".4"/>
+    <circle cx="235" cy="165" r="112" stroke-width="2"/>
+    <circle cx="235" cy="165" r="103" stroke-width="1.5"/>
+    <g stroke-opacity=".58">
+      <use href="#spokes"/>
+      <use href="#spokes" transform="rotate(30 235 165)"/>
+      <use href="#spokes" transform="rotate(60 235 165)"/>
+      <use href="#spokes" transform="rotate(90 235 165)"/>
+      <use href="#spokes" transform="rotate(120 235 165)"/>
+      <use href="#spokes" transform="rotate(150 235 165)"/>
+    </g>
+    <circle cx="235" cy="165" r="14" stroke-width="2" fill="#fff"/>
+    <circle cx="235" cy="165" r="5" fill="#35383B"/>
+    <path d="M235 271v-22" stroke="#B31B1B" stroke-width="4"/>
+    <path d="M235 249h92l36 29h58" stroke-opacity=".8"/>
+    <path d="M146 89H87l-17-18H35" stroke-opacity=".8"/>
+    <circle cx="146" cy="89" r="3" fill="#35383B"/>
+  </g>
+  <g fill="#35383B" font-family="system-ui, sans-serif" font-size="12" font-weight="500">
+    <text x="35" y="63">Tire</text>
+    <text x="421" y="270" text-anchor="end">Valve</text>
+  </g>
+</svg>

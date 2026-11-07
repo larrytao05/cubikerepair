@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110">
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M43 84h42M57 84V47h14v37m-12-37V30h10v17m-8-17v-7h6v7m-8 9h10m-10 5h10"/>
+    <path d="M245 84h42m-31 0V42h20v42m-20-38h20m-20 5h20m-20 5h20m-10-12v4"/>
+  </g>
+  <g fill="currentColor" font-family="system-ui, sans-serif" font-weight="600" font-size="17">
+    <text x="93" y="62">Presta</text><text x="295" y="62">Schrader</text>
+  </g>
+</svg>
