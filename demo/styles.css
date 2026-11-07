@@ -1,0 +1,169 @@
+/* Design polish guided by unslop, Damir Sokolovsky (@heydamir), CC BY 4.0. */
+:root {
+  --red: #b31b1b;
+  --deep-red: #811313;
+  --paper: #fff;
+  --wash: #f5f5f5;
+  --ink: #242729;
+  --secondary: #505457;
+  --muted: #666b6e;
+  --rule: #dfe1e2;
+  color: var(--ink);
+  background: var(--paper);
+  font: 100%/1.5 "Avenir Next", Avenir, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, h4, p, figure { margin: 0; }
+h1, h2, h3, h4 { font-weight: 500; line-height: 1.25; }
+h1 { font-size: 2.25rem; letter-spacing: -.02em; }
+h2 { font-size: 1.375rem; }
+h3 { font-size: 1.125rem; }
+h4 { font-size: 1rem; }
+p { max-width: 64ch; }
+a { color: var(--deep-red); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, textarea { font: inherit; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+[tabindex], section[id], aside[id] { scroll-margin-top: 1.5rem; }
+[hidden] { display: none !important; }
+.wrap { width: min(68rem, calc(100% - 4rem)); margin-inline: auto; }
+.skip-link { position: absolute; z-index: 2; top: 8px; left: 8px; padding: 8px 16px; background: var(--paper); transform: translateY(-160%); }
+.skip-link:focus { transform: none; }
+
+.site-header { border-top: 4px solid var(--red); border-bottom: 1px solid var(--rule); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
+.brand svg { width: 24px; flex: none; fill: none; stroke: var(--red); stroke-width: 1.5; }
+.site-nav { display: flex; gap: 24px; }
+.site-nav a { display: flex; align-items: center; min-height: 44px; color: var(--secondary); font-size: .875rem; text-decoration: none; }
+.site-nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.site-nav a:hover { color: var(--red); }
+
+.landing-hero { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 48px; margin-block: 40px; }
+.hero-copy h1 { font-size: 2.75rem; }
+.hero-copy p { margin-top: 16px; color: var(--secondary); max-width: 36ch; }
+.wheel-plate { color: var(--muted); }
+.wheel-plate img { display: block; width: 100%; height: 256px; object-fit: contain; }
+.wheel-plate figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: .75rem; }
+.picker { padding-bottom: 48px; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.section-heading > span { color: var(--muted); font-size: .875rem; }
+.repair-ticket { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 24px; padding: 24px; border: 1px solid var(--rule); border-radius: 8px; color: var(--ink); text-decoration: none; }
+.repair-ticket:hover { background: var(--wash); }
+.ticket-icon { display: flex; color: var(--secondary); }
+.ticket-icon svg { width: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.ticket-copy { display: grid; justify-items: start; gap: 4px; }
+.ticket-copy strong { font-size: 1.25rem; font-weight: 500; }
+.ticket-copy > span:not(.tag) { color: var(--secondary); }
+.tag { display: inline-block; color: var(--muted); font-size: .875rem; }
+.ticket-action, .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--red); color: white; font-size: .875rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+.repair-ticket:hover .ticket-action, .button:hover { background: var(--deep-red); }
+
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; color: var(--secondary); font-size: .875rem; text-decoration: none; }
+.back:hover { color: var(--red); }
+.guide-hero { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-block: 16px 24px; border-bottom: 1px solid var(--rule); }
+.guide-hero h1 { margin-top: 8px; }
+.guide-hero p:not(.guide-marker) { margin-top: 12px; color: var(--secondary); max-width: 56ch; }
+.guide-marker { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.guide-layout { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 48px; padding-block: 32px 48px; }
+.guide-nav { position: sticky; top: 24px; align-self: start; }
+.guide-nav p { color: var(--muted); font-size: .875rem; margin-bottom: 8px; }
+.guide-nav a { display: flex; align-items: center; min-height: 36px; color: var(--secondary); font-size: .875rem; text-decoration: none; }
+.guide-nav a:hover { color: var(--red); text-decoration: underline; }
+.guide-content { max-width: 48rem; }
+.guide-content h2 { margin-bottom: 16px; }
+.guide-content > * + * { margin-top: 32px; }
+.prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.prep-panel h3 { padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.fit-panel p { margin-top: 12px; color: var(--secondary); }
+strong { font-weight: 600; }
+.checklist { list-style: none; padding: 0; margin: 8px 0 0; }
+.checklist label { display: flex; align-items: baseline; gap: 12px; min-height: 44px; padding-block: 8px; cursor: pointer; }
+.checklist input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--red); }
+.valve-figure { margin-top: 16px; padding: 16px 24px; background: var(--wash); border-radius: 8px; color: var(--secondary); }
+.valve-figure svg { display: block; width: min(100%, 25rem); }
+.valve-figure figcaption { color: var(--muted); font-size: .875rem; }
+.steps { counter-reset: repair-step; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: repair-step; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 16px; align-items: start; padding-block: 20px; border-top: 1px solid var(--rule); }
+.steps li::before { content: counter(repair-step); display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 4px; color: var(--secondary); font-size: .875rem; }
+.steps h3 { margin-bottom: 8px; }
+.steps p { color: var(--secondary); }
+.steps p + a { display: inline-block; margin-top: 8px; }
+.ride-check { padding-top: 24px; border-top: 1px solid var(--rule); }
+.help-panel { padding: 24px; background: var(--wash); border-radius: 8px; }
+.help-panel h2 { margin-bottom: 12px; }
+.help-panel p { color: var(--secondary); }
+.help-panel .button { margin-top: 16px; }
+.guide-source { color: var(--muted); font-size: .875rem; }
+.site-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding-block: 24px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .75rem; }
+.site-footer span:first-child { color: var(--secondary); }
+.admin-link { font-weight: 500; }
+
+.editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding-block: 32px 48px; }
+.form-note { margin-bottom: 24px; color: var(--muted); font-size: .875rem; }
+.form-note a { display: inline-block; }
+.manual-form fieldset { min-inline-size: 0; margin: 0 0 24px; padding: 0 0 24px; border: 0; border-bottom: 1px solid var(--rule); }
+.manual-form legend { padding: 0; margin-bottom: 16px; font-size: 1.125rem; font-weight: 500; }
+.manual-form label { display: block; font-size: .875rem; font-weight: 600; }
+.manual-form label span, .field-hint { color: var(--muted); font-size: .875rem; font-weight: 400; }
+.manual-form input, .manual-form textarea { display: block; width: 100%; padding: 8px 12px; margin-top: 8px; border: 1px solid #969c9f; border-radius: 8px; background: var(--paper); color: var(--ink); }
+.manual-form input { min-height: 44px; }
+.manual-form textarea { resize: vertical; }
+.manual-form :is(input, textarea) + label { margin-top: 16px; }
+.manual-form .field-hint { margin-top: 4px; }
+#save-status:not(:empty) { margin-top: 8px; }
+.editor-side { align-self: start; min-width: 0; }
+.editor-side h2 { margin-bottom: 16px; font-size: 1.125rem; }
+.manual-preview { padding: 24px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); overflow-wrap: anywhere; }
+.manual-preview h3 { font-size: 1.75rem; letter-spacing: -.02em; }
+.manual-preview p { margin-top: 8px; white-space: pre-line; color: var(--secondary); }
+.manual-preview section { margin-top: 24px; }
+.manual-preview h4 { margin-bottom: 8px; }
+.manual-preview ul { margin: 8px 0 0; padding-left: 20px; color: var(--secondary); }
+.manual-preview ul li { padding-block: 4px; }
+.manual-preview .steps li { font-size: .875rem; padding-block: 16px; }
+.saved-manuals { margin-top: 32px; }
+.saved-manuals ul { padding: 0; margin: 0; list-style: none; }
+.saved-manuals button { width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-top: 1px solid var(--rule); background: var(--paper); color: var(--deep-red); text-align: left; font: inherit; overflow-wrap: anywhere; cursor: pointer; }
+.saved-manuals button:hover { background: var(--wash); }
+
+@media (max-width: 800px) {
+  .wrap { width: calc(100% - 48px); }
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
+  .guide-nav { position: static; display: flex; flex-wrap: wrap; gap: 4px 24px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+  .guide-nav p { flex-basis: 100%; margin-bottom: 0; }
+  .guide-nav a { min-height: 44px; }
+  .editor-layout { gap: 24px; }
+}
+
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-inner { flex-wrap: wrap; gap: 0 16px; padding-top: 16px; }
+  .brand { flex-basis: 100%; }
+  .site-nav { gap: 24px; }
+  .site-nav a[aria-current] { text-underline-offset: 4px; }
+  h1, .hero-copy h1 { font-size: 2rem; }
+  .landing-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-block: 32px; }
+  .hero-copy p { margin-top: 12px; }
+  .wheel-plate img { height: 184px; }
+  .repair-ticket { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 16px; }
+  .ticket-icon { display: none; }
+  .ticket-copy { grid-column: 1 / -1; }
+  .ticket-action { grid-column: 1 / -1; justify-self: start; }
+  .picker { padding-bottom: 32px; }
+  .guide-marker { display: none; }
+  .guide-hero { padding-top: 8px; }
+  .prep-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .valve-figure { padding: 16px; }
+  .steps li { gap: 12px; }
+  .help-panel { padding: 20px; }
+  .editor-layout { grid-template-columns: minmax(0, 1fr); }
+  .manual-preview { padding: 20px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a, button, .ticket-action { transition: color 140ms ease-out, background-color 140ms ease-out; }
+}

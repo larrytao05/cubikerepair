@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b31b1b">
+  <title>Add a Manual | Ithaca Bike Repair</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><circle cx="18" cy="18" r="3"/><path d="m10 10 6 6m4 4 6 6m0-16-6 6m-4 4-6 6"/></svg>
+        Ithaca Bike Repair
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Repairs</a>
+        <a href="admin.html" aria-current="page">Add a manual</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> All repairs</a>
+    <div class="guide-hero admin-hero">
+      <div>
+        <span class="tag">Manual editor</span>
+        <h1>Add a manual</h1>
+        <p>Write the repair instructions and check the preview. Saved manuals stay in this browser.</p>
+      </div>
+    </div>
+
+    <div class="editor-layout">
+      <form class="manual-form" id="manual-form">
+        <p class="form-note">Complete each field unless marked optional. <a href="#manual-preview">Jump to preview</a></p>
+        <fieldset>
+          <legend>Repair overview</legend>
+          <label for="title">Repair title</label>
+          <input id="title" name="title" maxlength="80" placeholder="Clean and lube a chain" required>
+          <label for="summary">Short description</label>
+          <textarea id="summary" name="summary" rows="2" maxlength="280" required></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Before you start</legend>
+          <label for="supplies">Tools and parts</label>
+          <p class="field-hint" id="supplies-hint">One item per line</p>
+          <textarea id="supplies" name="supplies" rows="3" maxlength="1000" aria-describedby="supplies-hint" required></textarea>
+          <label for="fit">Bike compatibility <span>(optional)</span></label>
+          <textarea id="fit" name="fit" rows="2" maxlength="500"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Repair instructions</legend>
+          <label for="steps">Repair steps</label>
+          <p class="field-hint" id="steps-hint">One action per line. Steps are numbered automatically.</p>
+          <textarea id="steps" name="steps" rows="5" maxlength="5000" aria-describedby="steps-hint" required></textarea>
+          <label for="checks">Before you ride</label>
+          <p class="field-hint" id="checks-hint">One check per line</p>
+          <textarea id="checks" name="checks" rows="3" maxlength="1000" aria-describedby="checks-hint" required></textarea>
+          <label for="help">When to get help <span>(optional)</span></label>
+          <textarea id="help" name="help" rows="2" maxlength="500"></textarea>
+        </fieldset>
+
+        <button class="button" type="submit">Save manual</button>
+        <p id="save-status" class="field-hint" role="status"></p>
+      </form>
+
+      <div class="editor-side">
+        <section aria-labelledby="preview-label">
+          <h2 id="preview-label">Manual preview</h2>
+          <article class="manual-preview" id="manual-preview" aria-labelledby="preview-title" tabindex="-1">
+            <h3 id="preview-title" data-preview="title">Your repair title</h3>
+            <p data-preview="summary">Your description will appear here.</p>
+
+            <section>
+              <h4>Tools and parts</h4>
+              <ul data-preview="supplies"><li>Add tools and parts to get started.</li></ul>
+              <p data-preview="fit" hidden></p>
+            </section>
+
+            <section>
+              <h4>Repair steps</h4>
+              <ol class="steps" data-preview="steps" role="list"><li>Add your first instruction.</li></ol>
+            </section>
+
+            <section>
+              <h4>Before you ride</h4>
+              <ul data-preview="checks"><li>Add a final check.</li></ul>
+            </section>
+
+            <section id="preview-help" hidden>
+              <h4>When to get help</h4>
+              <p data-preview="help"></p>
+            </section>
+          </article>
+        </section>
+
+        <section class="saved-manuals" aria-labelledby="saved-label">
+          <h2 id="saved-label">Saved manuals</h2>
+          <p class="field-hint" id="empty-manuals">Manuals you save here will appear in this list.</p>
+          <ul id="saved-list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>Ithaca Bike Repair</span>
+  </footer>
+</body>
+</html>
