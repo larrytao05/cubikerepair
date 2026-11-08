@@ -1,9 +1,26 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { clean, ids, setup, slug, sql, tag } from './support.mjs';
 const mode = value => writeFileSync(join(process.env.CUBIKE_TEST_DIR, 'mode'), value);
 const requests = join(process.env.CUBIKE_TEST_DIR, 'requests');
+
+async function uploadMedia(key, image) {
+  return fetch(`${process.env.SUPABASE_URL}/storage/v1/object/guide-media/${key}`, {
+    method: 'POST',
+    headers: { apikey: process.env.TEST_SERVICE_KEY, Authorization: `Bearer ${process.env.TEST_SERVICE_KEY}`, 'Content-Type': 'image/webp', 'x-upsert': 'false' },
+    body: image,
+  });
+}
+
+async function removeMedia(keys) {
+  return fetch(`${process.env.SUPABASE_URL}/storage/v1/object/guide-media`, {
+    method: 'DELETE',
+    headers: { apikey: process.env.TEST_SERVICE_KEY, Authorization: `Bearer ${process.env.TEST_SERVICE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prefixes: keys }),
+  });
+}
 
 test.beforeAll(setup);
 test.afterAll(() => { mode('normal'); clean(); });
@@ -30,6 +47,57 @@ test('missing and draft routes return 404 to browser and crawler', async ({ page
   for (const missingSlug of [slug(25), 'no-such-db08']) {
     expect((await page.goto(`/guides/${missingSlug}`)).status()).toBe(404);
     expect((await request.get(`/guides/${missingSlug}`, { headers: { 'user-agent': 'Googlebot' } })).status()).toBe(404);
+  }
+});
+
+test('manual image optimizer requests cannot fetch canonical private media', async ({ request }) => {
+  const path = '/guide-media/019a1111-2222-7333-8444-555555555555/019a6666-7777-7888-8999-aaaaaaaaaaaa.webp';
+  const variants = [
+    `/_next/image?url=${encodeURIComponent(path)}&w=640&q=75`,
+    `/_next/image?url=${path}&w=640&q=75`,
+    `/_next/image?url=${encodeURIComponent(path).replaceAll('%2F', '%2f')}&w=640&q=75`,
+    `/_next/image?url=${encodeURIComponent('/guide-media/../guide-media/019a1111-2222-7333-8444-555555555555/019a6666-7777-7888-8999-aaaaaaaaaaaa.webp')}&w=640&q=75`,
+  ];
+  for (const variant of variants) expect((await request.get(variant)).status()).toBe(404);
+});
+
+test('published media is delivered privately and fresh checks revoke replaced and unpublished paths', async ({ request }) => {
+  const guideId = randomUUID();
+  const firstKey = `${guideId}/${randomUUID()}.webp`;
+  const secondKey = `${guideId}/${randomUUID()}.webp`;
+  const firstPath = `/guide-media/${firstKey}`;
+  const secondPath = `/guide-media/${secondKey}`;
+  const firstImage = readFileSync(new URL('./fixtures/media-red.webp', import.meta.url));
+  const secondImage = readFileSync(new URL('./fixtures/media-white.webp', import.meta.url));
+  try {
+    for (const [key, image] of [[firstKey, firstImage], [secondKey, secondImage]]) {
+      expect((await uploadMedia(key, image)).status).toBe(200);
+    }
+    sql(`insert into public.guides (id,slug,title,summary,introduction,difficulty,status,compatibility_image_path,compatibility_image_alt,pre_ride_checks)
+      values ('${guideId}','media-${guideId}','Media fixture','A fixture','A fixture guide.','beginner','published','${firstPath}','Repair detail',array['Check']);`);
+    const first = await request.get(firstPath);
+    expect(first.status()).toBe(200);
+    expect(first.headers()['content-type']).toContain('image/webp');
+    expect(first.headers()['cache-control']).toContain('private, no-store');
+    expect(first.headers()['x-content-type-options']).toBe('nosniff');
+    expect(Buffer.compare(Buffer.from(await first.body()), firstImage)).toBe(0);
+
+    sql(`update public.guides set compatibility_image_path='${secondPath}', compatibility_image_alt='Replacement detail' where id='${guideId}';`);
+    const replaced = await request.get(secondPath);
+    expect(replaced.status()).toBe(200);
+    expect(Buffer.compare(Buffer.from(await replaced.body()), secondImage)).toBe(0);
+    expect((await request.get(firstPath)).status()).toBe(404);
+
+    sql(`update public.guides set status='draft' where id='${guideId}';`);
+    const unpublished = await request.get(secondPath);
+    const unknown = await request.get(`/guide-media/${randomUUID()}/${randomUUID()}.webp`);
+    expect(unpublished.status()).toBe(404);
+    expect(unknown.status()).toBe(404);
+    expect(await unpublished.body()).toHaveLength(0);
+    expect(await unknown.body()).toHaveLength(0);
+  } finally {
+    await removeMedia([firstKey, secondKey]);
+    sql(`delete from public.guides where id='${guideId}';`);
   }
 });
 
@@ -126,4 +194,18 @@ test('optional sections are absent and text is escaped', async ({ page }) => {
   expect(await page.evaluate(() => window.db08Injected)).toBeUndefined();
   await expect(page.locator('.guide-content img')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Local help' })).toHaveCount(0);
+});
+
+test('pagination history restores a dirty public search', async ({ page }) => {
+  await page.goto(`/guides?q=DB08%20${tag}`);
+  await page.getByRole('link', { name: 'Next', exact: true }).click();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  await page.getByRole('searchbox').fill('dirty');
+  await page.goBack();
+  await expect(page.getByText('Page 1 of 2')).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveValue(`DB08 ${tag}`);
+  await page.getByRole('searchbox').fill('dirty again');
+  await page.goForward();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveValue(`DB08 ${tag}`);
 });

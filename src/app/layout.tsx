@@ -20,7 +20,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               Ithaca Bike Repair<LinkStatus />
             </Link>
             <nav className="site-nav" aria-label="Main navigation">
-              <Link href="/guides" aria-current="page" prefetch={false}>Repairs<LinkStatus /></Link>
+              <Link href="/guides" prefetch={false}>Repairs<LinkStatus /></Link>
+              <Link href="/admin/guides" prefetch={false}>Manage guides<LinkStatus /></Link>
             </nav>
           </div>
         </header>

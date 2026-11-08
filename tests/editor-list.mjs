@@ -1,0 +1,54 @@
+import { chromium } from 'playwright';
+import { randomUUID } from 'node:crypto';
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { localClient, deliveredCode, clearMail, sql } from './auth-support.mjs';
+const nonEditorEmail = `ed04-noneditor-${randomUUID()}@example.test`;
+const email = `ed04-${randomUUID()}@example.test`, tag = randomUUID().slice(0, 8);
+const ids = Array.from({ length: 23 }, () => randomUUID());
+const admin = localClient(process.env.TEST_SERVICE_KEY);
+let user, nonEditor, browser;
+try {
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true });
+  assert.ifError(created.error); user = created.data.user.id;
+  const ordinary = await admin.auth.admin.createUser({ email: nonEditorEmail, email_confirm: true }); assert.ifError(ordinary.error); nonEditor = ordinary.data.user.id;
+  sql(`insert into private.guide_editors (user_id) values ('${user}'); insert into public.guides (id,slug,title,summary,introduction,difficulty,status,pre_ride_checks) values ${ids.map((id, i) => `('${id}','ed04-${tag}-${i}','ED04 ${tag} ${String(i < 2 ? 0 : i).padStart(2, '0')} %_*', '', '', 'beginner', '${i === 22 ? 'published' : 'draft'}', array[]::text[])`).join(',')};`);
+  browser = await chromium.launch(); const page = await browser.newPage();
+  const requests = join(process.env.CUBIKE_TEST_DIR, 'requests'); const beforeRoot = readFileSync(requests, 'utf8').length;
+  await page.goto('http://127.0.0.1:45422/'); await page.waitForLoadState('networkidle');
+  assert.ok(!readFileSync(requests, 'utf8').slice(beforeRoot).includes('/auth/'));
+  await page.goto('http://127.0.0.1:45422/admin/guides'); await page.waitForURL('**/login');
+  await page.getByLabel('Email address').fill(email); await page.getByRole('button', { name: 'Send code' }).click();
+  await page.getByText('If this account can sign in', { exact: false }).waitFor();
+  await page.getByLabel('Six-digit code').fill(await deliveredCode(email)); await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL('**/admin/guides');
+  await page.getByLabel('Search guide titles').focus(); await page.keyboard.type(`ED04 ${tag}`); await page.keyboard.press('Tab'); await page.keyboard.press('d'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.getByText('22 guides').waitFor();
+  assert.equal(await page.locator('.editor-list li').count(), 20);
+  const tieIds = await page.locator('.editor-list li a').evaluateAll(links => links.slice(0, 2).map(link => link.getAttribute('href').split('/')[3])); assert.deepEqual(tieIds, ids.slice(0, 2).sort());
+  await page.getByRole('link', { name: 'Next', exact: true }).focus(); await page.keyboard.press('Enter'); await page.getByText('Page 2 of 2').waitFor(); assert.equal(await page.locator('.editor-list li').count(), 2); await page.reload(); assert.equal(await page.getByLabel('Status').inputValue(), 'draft');
+  await page.getByLabel('Search guide titles').fill('dirty'); await page.getByLabel('Status').selectOption('published');
+  await page.goBack(); await page.getByText('Page 1 of 2').waitFor(); assert.equal(await page.getByLabel('Search guide titles').inputValue(), `ED04 ${tag}`); assert.equal(await page.getByLabel('Status').inputValue(), 'draft');
+  await page.getByLabel('Search guide titles').fill('dirty again'); await page.getByLabel('Status').selectOption('published'); await page.goForward(); await page.getByText('Page 2 of 2').waitFor(); assert.equal(await page.getByLabel('Search guide titles').inputValue(), `ED04 ${tag}`); assert.equal(await page.getByLabel('Status').inputValue(), 'draft');
+  await page.getByLabel('Search guide titles').fill('%_*'); await page.getByRole('button', { name: 'Search', exact: true }).click(); await page.getByText('22 guides').waitFor();
+  for (const character of ['%', '_', '*']) { await page.getByLabel('Search guide titles').fill(character); await page.getByRole('button', { name: 'Search', exact: true }).click(); await page.getByRole('link', { name: new RegExp(`ED04 ${tag}`) }).first().waitFor(); }
+  for (const width of [320, 390, 768, 1440]) { await page.setViewportSize({ width, height: 800 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+  const ordinaryClient = localClient(process.env.TEST_PUBLIC_KEY);
+  await ordinaryClient.auth.signInWithOtp({ email: nonEditorEmail, options: { shouldCreateUser: false } });
+  const verified = await ordinaryClient.auth.verifyOtp({ email: nonEditorEmail, token: await deliveredCode(nonEditorEmail), type: 'email' }); assert.ifError(verified.error);
+  const denied = await ordinaryClient.rpc('search_editor_guides', { search_text: tag, guide_status: 'all' }); assert.equal(denied.error?.code, '42501');
+  const hidden = await ordinaryClient.from('guides').select('id').eq('id', ids[0]); assert.ifError(hidden.error); assert.equal(hidden.data.length, 0);
+  const ordinaryContext = await browser.newContext();
+  await ordinaryContext.addCookies([{ name: 'sb-127-auth-token', value: `base64-${Buffer.from(JSON.stringify(verified.data.session)).toString('base64url')}`, url: 'http://127.0.0.1:45422' }]);
+  const ordinaryPage = await ordinaryContext.newPage(); await ordinaryPage.goto('http://127.0.0.1:45422/admin/guides'); await ordinaryPage.waitForURL('**/admin/access-required'); await ordinaryContext.close();
+  const cookie = (await page.context().cookies()).find(c => c.name === 'sb-127-auth-token'); assert.ok(cookie?.value.startsWith('base64-'));
+  const editorSession = JSON.parse(Buffer.from(cookie.value.slice(7), 'base64url').toString());
+  const editorClient = localClient(process.env.TEST_PUBLIC_KEY); const setSession = await editorClient.auth.setSession({ access_token: editorSession.access_token, refresh_token: editorSession.refresh_token }); assert.ifError(setSession.error);
+  const beforeRevoke = await editorClient.rpc('search_editor_guides', { search_text: tag, guide_status: 'draft' }); assert.ifError(beforeRevoke.error); assert.equal(beforeRevoke.data.length, 22);
+  writeFileSync(join(process.env.CUBIKE_TEST_DIR, 'mode'), 'fail');
+  await page.goto('http://127.0.0.1:45422/admin/guides'); await page.getByRole('button', { name: 'Try again' }).waitFor();
+  writeFileSync(join(process.env.CUBIKE_TEST_DIR, 'mode'), 'normal'); await page.getByRole('button', { name: 'Try again' }).focus(); await page.keyboard.press('Enter'); await page.getByRole('heading', { name: 'Manage guides' }).waitFor();
+  sql(`update private.guide_editors set enabled = false where user_id = '${user}'`); await page.goto('http://127.0.0.1:45422/admin/guides'); await page.waitForURL('**/admin/access-required');
+  const afterRevoke = await editorClient.rpc('search_editor_guides', { search_text: tag, guide_status: 'draft' }); assert.equal(afterRevoke.error?.code, '42501');
+  const revokedRows = await editorClient.from('guides').select('id').eq('id', ids[0]); assert.ifError(revokedRows.error); assert.equal(revokedRows.data.length, 0);
+  console.log('PASS: public root identity independence; keyboard search/paging; literal search and tie ordering; filter/history/reload; responsive widths; non-editor/revoked page and API; outage retry');
+} finally { if (browser) await browser.close(); sql(`delete from public.guides where id in (${ids.map(id => `'${id}'`).join(',')});`); if (user) await admin.auth.admin.deleteUser(user); if (nonEditor) await admin.auth.admin.deleteUser(nonEditor); await clearMail(email); await clearMail(nonEditorEmail); }

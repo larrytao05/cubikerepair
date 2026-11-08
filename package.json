@@ -11,15 +11,17 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --conditions=react-server --import tsx --test tests/reader.test.ts",
-    "test:db": "node --test tests/database.test.mjs",
-    "test:e2e": "playwright test"
+    "test": "node --conditions=react-server --import tsx --test tests/reader.test.ts tests/content.test.ts",
+    "test:db": "node tests/run-db.mjs",
+    "test:e2e": "node tests/run-e2e.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "next": "^16.4.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.35.5",
     "server-only": "^0.0.1"
   },
   "devDependencies": {

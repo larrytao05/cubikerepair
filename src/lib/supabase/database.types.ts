@@ -47,14 +47,14 @@ isOneToOne: false
                   ]
                 },"guides": {
                   Row: {
-                    "compatibility_example": string | null,"compatibility_image_alt": string | null,"compatibility_image_caption": string | null,"compatibility_image_path": string | null,"compatibility_text": string | null,"compatibility_title": string | null,"created_at": string,"difficulty": string,"help_link_label": string | null,"help_text": string | null,"help_url": string | null,"id": string,"introduction": string,"pre_ride_checks": (string)[],"slug": string,"source_label": string | null,"source_url": string | null,"status": string,"summary": string,"title": string,"updated_at": string
+                    "compatibility_example": string | null,"compatibility_image_alt": string | null,"compatibility_image_caption": string | null,"compatibility_image_path": string | null,"compatibility_text": string | null,"compatibility_title": string | null,"created_at": string,"difficulty": string,"help_link_label": string | null,"help_text": string | null,"help_url": string | null,"id": string,"introduction": string,"pre_ride_checks": (string)[],"slug": string,"source_label": string | null,"source_url": string | null,"status": string,"summary": string,"title": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "compatibility_example"?: string | null,"compatibility_image_alt"?: string | null,"compatibility_image_caption"?: string | null,"compatibility_image_path"?: string | null,"compatibility_text"?: string | null,"compatibility_title"?: string | null,"created_at"?: string,"difficulty": string,"help_link_label"?: string | null,"help_text"?: string | null,"help_url"?: string | null,"id"?: string,"introduction": string,"pre_ride_checks"?: (string)[],"slug": string,"source_label"?: string | null,"source_url"?: string | null,"status"?: string,"summary": string,"title": string,"updated_at"?: string
+                    "compatibility_example"?: string | null,"compatibility_image_alt"?: string | null,"compatibility_image_caption"?: string | null,"compatibility_image_path"?: string | null,"compatibility_text"?: string | null,"compatibility_title"?: string | null,"created_at"?: string,"difficulty": string,"help_link_label"?: string | null,"help_text"?: string | null,"help_url"?: string | null,"id"?: string,"introduction": string,"pre_ride_checks"?: (string)[],"slug": string,"source_label"?: string | null,"source_url"?: string | null,"status"?: string,"summary": string,"title": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "compatibility_example"?: string | null,"compatibility_image_alt"?: string | null,"compatibility_image_caption"?: string | null,"compatibility_image_path"?: string | null,"compatibility_text"?: string | null,"compatibility_title"?: string | null,"created_at"?: string,"difficulty"?: string,"help_link_label"?: string | null,"help_text"?: string | null,"help_url"?: string | null,"id"?: string,"introduction"?: string,"pre_ride_checks"?: (string)[],"slug"?: string,"source_label"?: string | null,"source_url"?: string | null,"status"?: string,"summary"?: string,"title"?: string,"updated_at"?: string
+                    "compatibility_example"?: string | null,"compatibility_image_alt"?: string | null,"compatibility_image_caption"?: string | null,"compatibility_image_path"?: string | null,"compatibility_text"?: string | null,"compatibility_title"?: string | null,"created_at"?: string,"difficulty"?: string,"help_link_label"?: string | null,"help_text"?: string | null,"help_url"?: string | null,"id"?: string,"introduction"?: string,"pre_ride_checks"?: (string)[],"slug"?: string,"source_label"?: string | null,"source_url"?: string | null,"status"?: string,"summary"?: string,"title"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     
@@ -65,7 +65,44 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "search_published_guides":
+            "is_guide_editor":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"save_guide":
+{ Args: { "document": Json,"expected_version": number,"guide_id": string,"result_status": string }; Returns: Json
+                           },
+"search_editor_guides":
+{ Args: { "guide_status": string,"search_text": string }; Returns: {
+              "compatibility_example": string | null,
+"compatibility_image_alt": string | null,
+"compatibility_image_caption": string | null,
+"compatibility_image_path": string | null,
+"compatibility_text": string | null,
+"compatibility_title": string | null,
+"created_at": string,
+"difficulty": string,
+"help_link_label": string | null,
+"help_text": string | null,
+"help_url": string | null,
+"id": string,
+"introduction": string,
+"pre_ride_checks": (string)[],
+"slug": string,
+"source_label": string | null,
+"source_url": string | null,
+"status": string,
+"summary": string,
+"title": string,
+"updated_at": string,
+"version": number
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "guides"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"search_published_guides":
 { Args: { "search_text": string }; Returns: {
               "compatibility_example": string | null,
 "compatibility_image_alt": string | null,
@@ -87,14 +124,18 @@ isOneToOne: false
 "status": string,
 "summary": string,
 "title": string,
-"updated_at": string
+"updated_at": string,
+"version": number
             }[]
                           SetofOptions: {
         from: "*"
         to: "guides"
         isOneToOne: false
         isSetofReturn: true
-      } }
+      } },
+"unpublish_guide":
+{ Args: { "expected_version": number,"guide_id": string }; Returns: Json
+                           }
           }
           Enums: {
             [_ in never]: never

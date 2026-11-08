@@ -36,7 +36,7 @@ export default async function GuidesPage({ searchParams }: {
       </section>
       <section className="picker" aria-labelledby="repairs">
         <div className="section-heading"><h2 id="repairs">Choose a repair</h2><span>{count} {count === 1 ? "guide" : "guides"}</span></div>
-        <form key={query} className="guide-search" action="/guides" method="get" role="search">
+        <form key={JSON.stringify([query, page])} className="guide-search" action="/guides" method="get" role="search">
           <label htmlFor="guide-query">Search guide titles</label>
           <div className="search-controls">
             <input id="guide-query" name="q" type="search" defaultValue={query} maxLength={100} />

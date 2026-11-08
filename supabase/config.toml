@@ -22,14 +22,26 @@ enabled = false
 enabled = false
 
 [local_smtp]
-enabled = false
+enabled = true
+port = 54324
 
 [storage]
-enabled = false
+enabled = true
 
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:3000"
+enable_signup = false
+
+[auth.email]
+enable_signup = true
+otp_expiry = 600
+otp_length = 6
+max_frequency = "60s"
+
+[auth.email.template.magic_link]
+subject = "Your editor sign-in code"
+content_path = "./supabase/templates/magic-link.html"
 
 [edge_runtime]
 enabled = false

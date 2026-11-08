@@ -2,10 +2,9 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import type { Database, Tables } from "../supabase/database.types";
+import { difficulty, image, invalid, optional, pair, required, url, type Difficulty, type SupplyKind } from "./content";
 
 const PAGE_SIZE = 20;
-type Difficulty = "beginner" | "intermediate" | "advanced";
-type SupplyKind = "part" | "tool";
 
 export type GuideSummary = Pick<Tables<"guides">, "id" | "slug" | "title" | "summary"> & { difficulty: Difficulty };
 export type GuideSupply = Omit<Tables<"guide_supplies">, "kind"> & { kind: SupplyKind };
@@ -40,39 +39,6 @@ function databaseError(operation: string, status: number, code?: string): never 
   throw new Error("Unable to load guides from the database.");
 }
 
-function invalid(field: string): never {
-  throw new Error(`Invalid published guide content: ${field}.`);
-}
-function required(value: string, field: string) {
-  if (!value.trim()) invalid(field);
-}
-function optional(value: string | null, field: string) {
-  if (value !== null) required(value, field);
-}
-function pair(a: string | null, b: string | null, field: string) {
-  optional(a, field);
-  optional(b, field);
-  if ((a === null) !== (b === null)) invalid(field);
-}
-function url(value: string | null, field: string) {
-  if (value === null) return;
-  try {
-    const parsed = new URL(value);
-    if (parsed.protocol !== "https:" || parsed.username || parsed.password) invalid(field);
-  } catch {
-    invalid(field);
-  }
-}
-function image(path: string | null, alt: string | null, caption: string | null, field: string) {
-  pair(path, alt, field);
-  optional(caption, field);
-  if (caption !== null && path === null) invalid(field);
-  if (path !== null && (!/^\/images\/guides\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$/.test(path))) invalid(field);
-}
-function difficulty(value: string): Difficulty {
-  if (value !== "beginner" && value !== "intermediate" && value !== "advanced") invalid("difficulty");
-  return value;
-}
 function summary(row: Pick<Tables<"guides">, "id" | "slug" | "title" | "summary" | "difficulty">): GuideSummary {
   required(row.id, "id");
   required(row.slug, "slug");
