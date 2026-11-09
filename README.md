@@ -20,7 +20,7 @@ If `.env.local` does not exist, create it from the template before running the f
 cp .env.example .env.local
 ```
 
-The Supabase CLI prints local credentials when it starts, so the command above suppresses its status output. Store only the app's required local values in the ignored `.env.local` file. The script below captures CLI status in memory and writes only the loopback API URL, publishable key, and Storage secret. It does not print keys or write operator credentials.
+The Supabase CLI prints local credentials when it starts, so the command above suppresses its status output. Store only the app's required local values in the ignored `.env.local` file. The script below captures CLI status in memory and writes the loopback API URL, publishable key, and local secret under separate Storage and Auth Admin environment variable names. It does not print keys or write database operator credentials.
 
 ```sh
 node --input-type=module <<'NODE'
@@ -47,6 +47,7 @@ const values = {
   SUPABASE_URL: status.API_URL,
   SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
   SUPABASE_STORAGE_SECRET_KEY: status.SECRET_KEY,
+  SUPABASE_AUTH_ADMIN_SECRET_KEY: status.SECRET_KEY,
 };
 for (const [key, value] of Object.entries(values)) {
   const index = lines.findIndex((line) => line.startsWith(`${key}=`));
@@ -62,6 +63,22 @@ NODE
 The app uses `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` with the signed-in user's verified session for guide reads and writes. Protected pages and actions verify claims with `getClaims` and check current editor membership. Protected responses use private, no-store caching. Failed refreshes during a save keep the submitted form values.
 
 `SUPABASE_STORAGE_SECRET_KEY` is server-only and belongs only in `src/lib/media/storage.ts`. Never send it to the browser or use it for guide database writes. Keep `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_DB_URL` out of `.env.local` and out of the app process. The media route checks current access before each download and returns `Cache-Control: private, no-store` with `X-Content-Type-Options: nosniff`. Auth network and server failures return a service error; invalid or expired credentials remain inaccessible. Uploaded images use direct canonical routes; the Next image optimizer does not serve them.
+
+### Manage admin access
+
+An admin is an enabled guide editor. All enabled admins have equal access to edit guides and can add other admins. From **Manage guides**, open **Manage admins**, enter the person's email, and choose **Add admin**. The person then opens the sign-in page and requests a six-digit code for that email. Public signup remains disabled. Granting access sends no invitation email and assigns no password; the normal code verifies that the person can access the inbox.
+
+Admin account provisioning uses the server-only `SUPABASE_AUTH_ADMIN_SECRET_KEY`. Keep it separate from `SUPABASE_STORAGE_SECRET_KEY`, which remains storage-only, and never use a `NEXT_PUBLIC_` name for either secret. Set the Auth Admin secret only in the intended server environment; `.env.example` contains placeholders, not working credentials. In local development, use the local Supabase `SECRET_KEY` only as the value for `SUPABASE_AUTH_ADMIN_SECRET_KEY` in the ignored `.env.local` file. Do not copy a hosted key into local configuration. The account provisioning client is unavailable if `SUPABASE_URL` or this secret is missing. In that case, adding a new account fails safely, while listing admins and granting membership to an already-existing Auth account can still work.
+
+The list and membership grant RPCs run through the signed-in caller's session and check that caller's enabled membership. A new-account add first tries the grant RPC, provisions a confirmed Auth account only if the email does not exist, then retries the grant RPC. Duplicate requests are safe: an enabled account reports already enabled. A disabled membership reports that it is disabled; there is no re-enable control in the admin UI, so a maintainer must handle it separately. If provisioning succeeds but the final membership grant fails, retry **Add admin** after resolving the cause: the next request finds the existing Auth account and retries the grant. The database records `added_at` and `added_by` for membership audit; deleting the granting Auth account clears `added_by` to null.
+
+For local checks, use only local Supabase credentials in `.env.local` and local email inbox accounts. Keep the test fixtures isolated: the automated suites use run-owned users and remove only their own users, guides, messages, and media objects. Review any test artifacts or cleanup failures before reusing the local database. Do not point these setup or test workflows at a shared or hosted project.
+
+### Admin feature release and rollback
+
+Before production work, require all project checks, the browser story, and resolution of the requested independent reviews. Apply the reviewed additive membership authorization migration (`20261109173827_admin_membership_authorization.sql`) before deploying application code. Configure `SUPABASE_AUTH_ADMIN_SECRET_KEY` in the specifically approved environment only after explicit approval identifies its source and destination; do not silently widen preview access. Deploy the approved commit, confirm the runtime configuration and protected admin routing, then run a manual OTP smoke test using an email whose owner has authorized its use. Production status must remain pending until these steps are performed and verified.
+
+To roll back, roll back the application deployment. The additive migration can remain in place. Admin memberships are durable access grants; do not remove them broadly as part of application rollback. Investigate any partial account provisioning using the retry guidance above. Local checks do not establish deployed or live behavior.
 
 Start the app and open <http://localhost:3000>:
 

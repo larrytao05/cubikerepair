@@ -49,6 +49,7 @@ const result = spawnSync("npx", ["playwright", "test", ...process.argv.slice(2)]
     ...browserEnv,
     SUPABASE_URL: apiUrl,
     SUPABASE_STORAGE_SECRET_KEY: storageKey,
+    SUPABASE_AUTH_ADMIN_SECRET_KEY: serviceKey,
     TEST_SERVICE_KEY: serviceKey,
     TEST_PUBLIC_KEY: publicKey,
     TEST_APP_URL: appUrl,

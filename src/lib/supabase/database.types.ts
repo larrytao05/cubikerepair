@@ -68,6 +68,15 @@ isOneToOne: false
             "is_guide_editor":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"enable_guide_editor":
+{ Args: { "p_email": string }; Returns: string
+                           },
+"list_guide_editors":
+{ Args: { "p_offset"?: number }; Returns: {
+              "email": string,
+              "added_at": string
+            }[]
+                          },
 "save_guide":
 { Args: { "document": Json,"expected_version": number,"guide_id": string,"result_status": string }; Returns: Json
                            },

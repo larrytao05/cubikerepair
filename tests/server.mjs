@@ -8,6 +8,8 @@ const modeFile = join(process.env.CUBIKE_TEST_DIR, 'mode');
 const logFile = join(process.env.CUBIKE_TEST_DIR, 'requests');
 writeFileSync(modeFile, 'normal');
 writeFileSync(logFile, '');
+let enableCalls = 0;
+let previousMode = 'normal';
 const target = new URL(process.env.SUPABASE_URL);
 const appEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => ![
   'TEST_SERVICE_KEY',
@@ -16,12 +18,17 @@ const appEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
 ].includes(name)));
 const proxy = http.createServer((req, res) => {
   const mode = readFileSync(modeFile, 'utf8');
+  if (mode !== previousMode) { enableCalls = 0; previousMode = mode; }
   appendFileSync(logFile, `${req.method} ${req.url}\n`);
-  if (mode === 'fail' || (mode === 'fail-guides' && req.url.startsWith('/rest/v1/guides?')) || (mode === 'fail-auth' && req.url.startsWith('/auth/v1/'))) { res.writeHead(503); res.end('unavailable'); return; }
+  const adminCreate = req.method === 'POST' && req.url.startsWith('/auth/v1/admin/users');
+  const enableRpc = req.method === 'POST' && req.url.startsWith('/rest/v1/rpc/enable_guide_editor');
+  if (mode === 'fail' || (mode === 'fail-guides' && req.url.startsWith('/rest/v1/guides?')) || (mode === 'fail-auth' && req.url.startsWith('/auth/v1/')) || (mode === 'fail-auth-admin' && adminCreate)) { res.writeHead(503); res.end('unavailable'); return; }
+  if (mode === 'deny-final-enable' && enableRpc && ++enableCalls === 2) { writeFileSync(modeFile, 'normal'); res.writeHead(403, { 'content-type': 'application/json' }); res.end(JSON.stringify({ code: '42501', message: 'permission denied' })); return; }
+  const dropFinalEnable = mode === 'drop-final-enable' && enableRpc && ++enableCalls === 2;
   const dropCommittedSave = mode === 'commit-drop' && req.url.startsWith('/rest/v1/rpc/save_guide');
   const forward = () => {
     const upstream = http.request({ hostname: target.hostname, port: target.port, path: req.url, method: req.method, headers: { ...req.headers, host: target.host } }, response => {
-      if (dropCommittedSave) {
+      if (dropCommittedSave || dropFinalEnable) {
         response.resume();
         response.on('end', () => { writeFileSync(modeFile, 'normal'); res.destroy(); });
         return;

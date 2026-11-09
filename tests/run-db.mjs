@@ -23,6 +23,8 @@ const result = spawnSync(process.execPath, [
   "tests/guide-write.test.mjs",
   "tests/authorization-rpc.test.mjs",
   "tests/media-boundaries.test.mjs",
+  "tests/admin-access.test.mjs",
+  "tests/admin-membership.test.mjs",
 ], {
   stdio: "inherit",
   env: {
