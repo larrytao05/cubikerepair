@@ -20,6 +20,8 @@ const result = spawnSync(process.execPath, [
   "--test",
   "--test-concurrency=1",
   "tests/database.test.mjs",
+  "tests/directory-database.test.mjs",
+  "tests/provider-write.test.mjs",
   "tests/guide-write.test.mjs",
   "tests/authorization-rpc.test.mjs",
   "tests/media-boundaries.test.mjs",

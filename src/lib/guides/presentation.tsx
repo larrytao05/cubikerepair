@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { isGuideMediaPath, isHttpsUrl, isLegacyImagePath } from "./content";
 
 export type GuidePresentationData = {
@@ -56,7 +57,7 @@ function linkFor(url: string | null, label: string | null) {
   return { url, label };
 }
 
-export function GuidePresentation({ guide }: { guide: GuidePresentationData }) {
+export function GuidePresentation({ guide, serviceKey }: { guide: GuidePresentationData; serviceKey?: string }) {
   const supplies = guide.supplies.filter((supply) =>
     [supply.name, supply.quantity_note, supply.compatibility_note].some(hasText),
   );
@@ -70,6 +71,9 @@ export function GuidePresentation({ guide }: { guide: GuidePresentationData }) {
   const hasCompatibility = hasText(guide.compatibility_title) || hasText(guide.compatibility_text) || hasText(guide.compatibility_example) || !!compatibilityImage;
   const helpLink = linkFor(guide.help_url, guide.help_link_label);
   const hasHelp = hasText(guide.help_text) || !!helpLink;
+  const repairLink = serviceKey
+    ? <Link className="button" href={`/shops?service=${encodeURIComponent(serviceKey)}`} prefetch={false}>Find someone to fix it</Link>
+    : null;
   const sourceLink = linkFor(guide.source_url, guide.source_label);
   const prep = supplies.length > 0 || hasCompatibility;
   const hasSteps = steps.length > 0;
@@ -82,7 +86,7 @@ export function GuidePresentation({ guide }: { guide: GuidePresentationData }) {
       {hasText(guide.title) && <h1>{guide.title}</h1>}
       {hasText(guide.introduction) && <div className="guide-introduction"><Paragraphs text={guide.introduction} /></div>}
     </div>
-    {(hasOnPageSections || sourceLink) && <div className={`guide-layout${hasOnPageSections ? "" : " guide-source-only"}`}>
+    {(hasOnPageSections || sourceLink || repairLink) && <div className={`guide-layout${hasOnPageSections ? "" : " guide-source-only"}`}>
       {hasOnPageSections && <nav className="guide-nav" aria-label="On this page">
         <p>On this page</p>
         {prep && <a href="#prep">Before you start</a>}
@@ -131,7 +135,9 @@ export function GuidePresentation({ guide }: { guide: GuidePresentationData }) {
           <h2 id="help-title">Need a part or a hand?</h2>
           {hasText(guide.help_text) && <Paragraphs text={guide.help_text} />}
           {helpLink && <a className="button" href={helpLink.url}>{helpLink.label} <span aria-hidden="true">↗</span></a>}
+          {repairLink && <p>{repairLink}</p>}
         </aside>}
+        {!hasHelp && repairLink && <p>{repairLink}</p>}
         {sourceLink && <p className="guide-source"><a href={sourceLink.url}>{sourceLink.label}</a></p>}
       </div>
     </div>}

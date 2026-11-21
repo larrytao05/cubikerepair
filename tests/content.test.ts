@@ -62,3 +62,11 @@ test("write outcomes never infer success from malformed responses", async () => 
   assert.deepEqual(parseWriteOutcome({ kind: "saved", id: "id", version: 2, status: "published" }, "id", 1, "published"), { kind: "saved", id: "id", version: 2, status: "published" });
   assert.deepEqual(parseWriteOutcome({ kind: "conflict", id: "id" }, "id", 1, "published"), { kind: "conflict", id: "id" });
 });
+
+test("provider media paths must be canonical WebP object paths", async () => {
+  const { isProviderMediaPath } = await import("../src/lib/media/storage");
+  const path = "/provider-media/019a1111-2222-7333-8444-555555555555/019a6666-7777-7888-8999-aaaaaaaaaaaa.webp";
+  assert.equal(isProviderMediaPath(path), true);
+  for (const invalid of [path.toUpperCase(), path.replace(".webp", ".png"), `${path}/extra`, path.replace("provider-media", "guide-media")])
+    assert.equal(isProviderMediaPath(invalid), false);
+});

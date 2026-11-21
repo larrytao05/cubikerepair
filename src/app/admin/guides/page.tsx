@@ -18,7 +18,7 @@ export default async function EditorGuides({ searchParams }: { searchParams: Pro
   const page = Number.isSafeInteger(parsed) && parsed > 0 && parsed <= Math.floor((Number.MAX_SAFE_INTEGER - 20) / 20) ? parsed : 1;
   const { guides, count, totalPages } = await listEditorGuides({ query, status, page });
   return <section className="editor-page">
-    <div className="editor-toolbar"><h1>Manage guides</h1><div className="editor-toolbar-actions"><Link href="/admin/admins" prefetch={false}>Manage admins</Link><SignOut /></div></div>
+    <div className="editor-toolbar"><h1>Manage guides</h1><div className="editor-toolbar-actions"><Link href="/admin/shops" prefetch={false}>Manage providers</Link><Link href="/admin/admins" prefetch={false}>Manage admins</Link><SignOut /></div></div>
     <div className="editor-heading"><p>Find and update repair guides.</p><Link className="button" href="/admin/guides/new" prefetch={false}>New guide</Link></div>
     <form key={JSON.stringify([query, status, page])} className="editor-search" action="/admin/guides" method="get" role="search">
       <div><label htmlFor="editor-query">Search guide titles</label><input id="editor-query" name="q" type="search" defaultValue={query} maxLength={100} /></div>

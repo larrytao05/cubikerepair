@@ -25,7 +25,7 @@ export default async function GuidePage({ params }: Props) {
   if (!guide) notFound();
   return <>
     <Link className="back" href="/guides" prefetch={false}><span aria-hidden="true">←</span> All repairs<LinkStatus /></Link>
-    <GuidePresentation guide={{
+    <GuidePresentation serviceKey={guide.slug} guide={{
       ...guide,
       supplies: guide.supplies.map((supply) => ({ ...supply, key: supply.id })),
       steps: guide.steps.map((step) => ({ ...step, key: step.id })),

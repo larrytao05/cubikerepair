@@ -59,26 +59,88 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"repair_provider_services": {
+                  Row: {
+                    "provider_id": string,"service_guide_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "provider_id": string,"service_guide_id": string
+                  }
+                  Update: {
+                    "provider_id"?: string,"service_guide_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "repair_provider_services_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "repair_providers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "repair_provider_services_service_guide_id_fkey"
+      columns: ["service_guide_id"]
+isOneToOne: false
+      referencedRelation: "repair_services"
+      referencedColumns: ["guide_id"]
+    }
+                  ]
+                },"repair_providers": {
+                  Row: {
+                    "city": string,"created_at": string,"id": string,"is_listed": boolean,"kind": string,"name": string,"phone": string | null,"photo_alt": string | null,"photo_path": string | null,"state": string,"street_address": string,"updated_at": string,"version": number,"visit_notes": string | null,"website": string | null,"zip": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city": string,"created_at"?: string,"id"?: string,"is_listed"?: boolean,"kind": string,"name": string,"phone"?: string | null,"photo_alt"?: string | null,"photo_path"?: string | null,"state": string,"street_address": string,"updated_at"?: string,"version"?: number,"visit_notes"?: string | null,"website"?: string | null,"zip": string
+                  }
+                  Update: {
+                    "city"?: string,"created_at"?: string,"id"?: string,"is_listed"?: boolean,"kind"?: string,"name"?: string,"phone"?: string | null,"photo_alt"?: string | null,"photo_path"?: string | null,"state"?: string,"street_address"?: string,"updated_at"?: string,"version"?: number,"visit_notes"?: string | null,"website"?: string | null,"zip"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"repair_services": {
+                  Row: {
+                    "guide_id": string,"key": string,"label": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "guide_id": string,"key": string,"label": string
+                  }
+                  Update: {
+                    "guide_id"?: string,"key"?: string,"label"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "repair_services_guide_id_fkey"
+      columns: ["guide_id"]
+isOneToOne: true
+      referencedRelation: "guides"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "is_guide_editor":
-{ Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"enable_guide_editor":
+            "enable_guide_editor":
 { Args: { "p_email": string }; Returns: string
+                           },
+"is_guide_editor":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "list_guide_editors":
 { Args: { "p_offset"?: number }; Returns: {
-              "email": string,
-              "added_at": string
+              "added_at": string,"email": string
             }[]
-                          },
+                           },
 "save_guide":
 { Args: { "document": Json,"expected_version": number,"guide_id": string,"result_status": string }; Returns: Json
+                           },
+"save_provider":
+{ Args: { "document": Json,"expected_version": number,"provider_id": string,"service_ids": (string)[] }; Returns: Json
                            },
 "search_editor_guides":
 { Args: { "guide_status": string,"search_text": string }; Returns: {
@@ -142,6 +204,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"set_provider_visibility":
+{ Args: { "expected_version": number,"listed": boolean,"provider_id": string }; Returns: Json
+                           },
 "unpublish_guide":
 { Args: { "expected_version": number,"guide_id": string }; Returns: Json
                            }

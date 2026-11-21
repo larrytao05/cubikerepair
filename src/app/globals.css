@@ -203,3 +203,47 @@ a:hover { text-decoration-thickness: 2px; }
 .preview-issues h2 { font-size: 1rem; margin-bottom: 8px; }
 .preview-issues ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .image-field { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+.directory-hero { background: #f6f7f7; border-bottom: 1px solid #dfe1e2; padding: 42px 24px 38px; }
+.directory-hero h1 { font-size: clamp(2rem, 5vw, 3.15rem); line-height: 1.18; letter-spacing: -.04em; }
+.directory-hero > p { margin-top: 11px; color: #565c5e; }
+.directory-hero .directory-notice { padding: 10px 14px; background: #fbf2f2; border-left: 3px solid #b31b1b; font-size: .875rem; color: #242729; }
+.directory-content { padding-block: 28px 36px; }
+.directory-filter fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.directory-filter legend { font-weight: 650; font-size: .875rem; margin-bottom: 10px; }
+.directory-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.directory-option { position: relative; }
+.directory-option input { opacity: 0; position: absolute; width: 1px; height: 1px; }
+.directory-option span { display: flex; align-items: center; min-height: 44px; padding: 7px 14px; border: 1px solid #c6c9cb; border-radius: 24px; background: white; color: #242729; cursor: pointer; font-size: .875rem; }
+.directory-option input:checked + span { color: white; background: #b31b1b; border-color: #b31b1b; }
+.directory-option input:focus-visible + span { outline: 2px solid #b31b1b; outline-offset: 3px; }
+.directory-apply { margin-top: 12px; cursor: pointer; }
+.directory-results { min-width: 0; margin-top: 28px; }
+.directory-results-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px; padding-bottom: 13px; border-bottom: 1px solid #dfe1e2; margin-bottom: 16px; }
+.directory-results-heading h2 { font-size: 1.45rem; line-height: 1.18; }
+.directory-results-heading p { color: #565c5e; font-size: .875rem; }
+.directory-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0; list-style: none; }
+.directory-provider { min-width: 0; overflow-wrap: anywhere; }
+.directory-card { display: grid; grid-template-rows: auto auto 1fr; min-height: 100%; padding: 20px; gap: 12px; border: 1px solid #dfe1e2; border-radius: 8px; }
+.directory-photo { display: block; width: calc(100% + 40px); aspect-ratio: 5 / 2; object-fit: cover; margin: -20px -20px 4px; border-radius: 7px 7px 0 0; background: #f6f7f7; }
+.directory-card-heading { align-self: center; }
+.directory-card-heading h3 { font-size: 1.18rem; line-height: 1.18; }
+.directory-address { margin-top: 5px; }
+.directory-address, .directory-type, .directory-note, .directory-contact { color: #565c5e; font-size: .875rem; }
+.directory-card-details { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.directory-tags { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; list-style: none; }
+.directory-tags li { font-size: .75rem; line-height: 1.35; padding: 4px 8px; background: #f6f7f7; border-radius: 4px; }
+.directory-tags li.match { background: #fbf2f2; color: #811313; font-weight: 650; }
+.directory-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 13px; border: 1px solid #c9cbcd; border-radius: 6px; background: white; color: #811313; text-decoration: none; font-size: .875rem; font-weight: 600; }
+.directory-action:hover { border-color: #b31b1b; background: #fbf2f2; }
+.directory-card .directory-action { margin-top: auto; }
+.directory-empty { padding: 24px; background: #f6f7f7; border-radius: 6px; }
+.directory-empty p { margin-block: 6px 12px; color: #565c5e; }
+@media (max-width: 700px) {
+  .directory-hero { padding: 28px 16px; }
+  .directory-content { padding-top: 20px; }
+  .directory-cards { grid-template-columns: minmax(0, 1fr); }
+  .directory-card { grid-template: auto 1fr / 80px minmax(0, 1fr); column-gap: 13px; padding: 16px; }
+  .directory-photo { width: 80px; height: 76px; margin: 0; border-radius: 5px; }
+  .directory-card-details { grid-column: 1 / -1; }
+}

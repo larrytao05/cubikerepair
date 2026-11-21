@@ -21,6 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </Link>
             <nav className="site-nav" aria-label="Main navigation">
               <Link href="/guides" prefetch={false}>Repairs<LinkStatus /></Link>
+              <Link href="/shops" prefetch={false}>Find repair<LinkStatus /></Link>
               <Link href="/admin/guides" prefetch={false}>Manage guides<LinkStatus /></Link>
             </nav>
           </div>
