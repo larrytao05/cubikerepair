@@ -88,7 +88,7 @@ export function GuidePresentation({ guide, serviceKey }: { guide: GuidePresentat
     </div>
     {(hasOnPageSections || sourceLink || repairLink) && <div className={`guide-layout${hasOnPageSections ? "" : " guide-source-only"}`}>
       {hasOnPageSections && <nav className="guide-nav" aria-label="On this page">
-        <p>On this page</p>
+        <p><strong>On this page</strong></p>
         {prep && <a href="#prep">Before you start</a>}
         {hasSteps && <a href="#steps">Repair steps</a>}
         {hasChecks && <a href="#check">Before you ride</a>}
